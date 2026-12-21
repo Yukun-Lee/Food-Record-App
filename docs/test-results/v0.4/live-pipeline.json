@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-13T21:35:53",
+  "external_api": "真实调用当前 .env 配置的模型；密钥不写入报告",
+  "database": "临时隔离数据库，不修改用户记录",
+  "text_status": 200,
+  "text_result": {
+    "is_food": true,
+    "items": [
+      {
+        "name": "米饭",
+        "grams": 150.0,
+        "calories": 174.0,
+        "protein": 3.9,
+        "fat": 0.5,
+        "carbs": 38.0,
+        "category": "grain",
+        "source_index": null
+      },
+      {
+        "name": "鸡蛋",
+        "grams": 50.0,
+        "calories": 72.0,
+        "protein": 6.3,
+        "fat": 4.8,
+        "carbs": 0.4,
+        "category": "egg",
+        "source_index": null
+      },
+      {
+        "name": "西兰花",
+        "grams": 100.0,
+        "calories": 34.0,
+        "protein": 2.6,
+        "fat": 0.6,
+        "carbs": 6.6,
+        "category": "vegetable",
+        "source_index": null
+      }
+    ],
+    "note": "米饭按熟重150g估算（常见熟米饭密度约0.8–1.0 g/mL，营养值基于中国食物成分表：每100g熟米饭约116 kcal, 2.6g蛋白, 0.3g脂, 25.9g碳水）；鸡蛋取可食部分50g（整蛋约55–60g，去壳后约50g），营养值按《中国食物成分表》每100g可食部：139 kcal, 12.6g蛋白, 9.5g脂, 0.8g碳水；西兰花100g为水煮后重量，营养值按《中国食物成分表》每100g熟西兰花：34 kcal, 2.6g蛋白, 0.6g脂, 6.6g碳水。未计入牛奶（用户明确说明未喝）。",
+    "source": "text",
+    "estimated": true
+  },
+  "text_save_status": 201,
+  "day_trend": {
+    "key": "晚餐",
+    "label": "晚餐",
+    "values": {
+      "calories": 280.0,
+      "protein": 12.8,
+      "fat": 5.9,
+      "carbs": 45.0
+    },
+    "meal_count": 1,
+    "recorded_day_count": 1,
+    "valid_day_count": {
+      "calories": 1,
+      "protein": 1,
+      "fat": 1,
+      "carbs": 1
+    },
+    "is_future": false
+  },
+  "photo_status": 201,
+  "photo_result": {
+    "id": "ff622023-71fb-4d70-b405-73b20facf814",
+    "is_food": true,
+    "items": [
+      {
+        "name": "米饭",
+        "grams": 180.0,
+        "calories": 209.0,
+        "protein": 4.7,
+        "fat": 0.6,
+        "carbs": 45.6,
+        "category": "grain",
+        "source_index": null
+      },
+      {
+        "name": "煎蛋",
+        "grams": 55.0,
+        "calories": 90.0,
+        "protein": 6.3,
+        "fat": 6.8,
+        "carbs": 0.7,
+        "category": "egg",
+        "source_index": null
+      },
+      {
+        "name": "午餐肉（两片）",
+        "grams": 60.0,
+        "calories": 150.0,
+        "protein": 8.4,
+        "fat": 12.0,
+        "carbs": 1.2,
+        "category": "meat",
+        "source_index": null
+      },
+      {
+        "name": "茶（杯装，含茶包）",
+        "grams": 200.0,
+        "calories": 2.0,
+        "protein": null,
+        "fat": null,
+        "carbs": 0.5,
+        "category": "drink",
+        "source_index": null
+      }
+    ],
+    "note": "米饭份量按常见碗装估算；午餐肉为标准罐装火腿切片，每片约30g；煎蛋为单个中等大小鸡蛋煎制；茶为清水泡茶，热量极低。未计入微量油或调味料。",
+    "sticker_available": true,
+    "estimated": true
+  },
+  "sticker_status": 200
+}

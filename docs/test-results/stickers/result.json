@@ -1,0 +1,62 @@
+{
+  "status": 201,
+  "result": {
+    "id": "ca090335-0b78-4e19-bf06-8d85b4387618",
+    "is_food": true,
+    "items": [
+      {
+        "name": "米饭",
+        "grams": 180.0,
+        "calories": 209.0,
+        "protein": 4.7,
+        "fat": 0.6,
+        "carbs": 45.6,
+        "category": "grain",
+        "source_index": null
+      },
+      {
+        "name": "煎蛋",
+        "grams": 55.0,
+        "calories": 90.0,
+        "protein": 6.3,
+        "fat": 6.8,
+        "carbs": 0.7,
+        "category": "egg",
+        "source_index": null
+      },
+      {
+        "name": "午餐肉（两片）",
+        "grams": 60.0,
+        "calories": 150.0,
+        "protein": 8.4,
+        "fat": 12.0,
+        "carbs": 0.6,
+        "category": "meat",
+        "source_index": null
+      },
+      {
+        "name": "茶（杯中液体，含茶包）",
+        "grams": 200.0,
+        "calories": 2.0,
+        "protein": null,
+        "fat": null,
+        "carbs": 0.5,
+        "category": "drink",
+        "source_index": null
+      }
+    ],
+    "note": "估算依据：米饭体积约180ml（松散密度0.95g/ml），按白米饭营养值推算；煎蛋为单个中等大小鸡蛋（约55g）煎制，未额外加油；午餐肉两片厚约5mm、长宽约6×4cm，密度约1.05g/cm³；茶为200ml热水泡茶，热量极低。未计入茶包固体残留及可能微量油渍。米饭中可见少量碎坚果/脆粒，已合并入米饭估算，未单独计数。",
+    "sticker_available": true,
+    "estimated": true
+  },
+  "segmentation": {
+    "model": "u2netp",
+    "local_inference": true,
+    "elapsed_seconds": 0.344,
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "note": "已有真实识别结果与原照片经本地分割；未再次调用视觉 API"
+  }
+}

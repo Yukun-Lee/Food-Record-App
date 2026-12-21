@@ -1,0 +1,20 @@
+{
+  "version": "0.4.0+4",
+  "date": "2026-12-13",
+  "backend_tests": 34,
+  "flutter_tests": 14,
+  "flutter_analyze": "No issues found",
+  "ui_render": "390x844 and 320x844; text scale 1.6; real widgets with fixture data",
+  "web_browser": "Chrome startup; no JS errors, failed requests or console errors",
+  "android_build": "debug universal APK; build succeeded; device installation pending",
+  "web_build": "succeeded",
+  "real_api": "text and photo one request each; temporary isolated DB; sticker generation and saved trend verified",
+  "android_devices": [],
+  "signing_certificate_sha256": "c6b918fd283cc213e0f50fa5a31658cb6406584e7f03f95461fdb16aa19beb1e",
+  "apk_sha256": "3e3a1c0bfb7facd612bde94b148e59e5df527e2dccb2e6ff660be0580aa034f9",
+  "apk_bytes": 220017614,
+  "camera_permission": true,
+  "audio_permission": false,
+  "goals": "placeholder only",
+  "assets": "54 new food illustrations; built-in imagegen; prompts in mobile/assets/food/generation-v0.4.json"
+}

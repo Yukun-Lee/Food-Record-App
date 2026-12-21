@@ -1,0 +1,29 @@
+验证日期：2026-12-09
+
+后端：backend/.venv/bin/python -m pytest -q
+结果：17 passed in 4.72s
+范围：认证与会话失效、用户间隔离、增改删与汇总、输入校验、图片归属、无密钥错误、数据库重启持久化、不存在记录访问限制、AI上游成功/非食品/错误/超时/非法响应契约。
+AI上游契约使用 httpx.MockTransport，不代表真实模型效果。
+
+Flutter 静态分析：flutter analyze
+结果：No issues found! (ran in 7.7s)
+
+Flutter 交互测试：flutter test
+结果：3 tests passed
+范围：无效凭据阻止提交、登录失败提示与重试、空食品阻止保存。
+
+页面渲染：390×844 登录页已渲染并人工检查，输出 docs/screenshots/login.png。
+该图是 Flutter 页面渲染预览，不是真机拍摄。
+
+实际 HTTP 健康检查：GET http://127.0.0.1:8000/health
+响应：{"status":"ok","ai_configured":false}
+
+真实 AI：已完成一次真实餐食照片的后端集成验证，识别201、保存201、日汇总596 kcal。样例未经称重，不能推断估算准确率。详见 live-ai-verification.json。
+安卓真机：尚未验证，用户选择稍后连接。
+iPhone：尚未验证，按计划后续适配。
+TDD 红—绿过程证据：尚未形成，当前测试结果不能冒充 TDD 过程。
+
+安卓构建：flutter build apk --debug 成功。
+安装包：deliverables/food-journal-debug.apk
+
+更新后实际 HTTP 健康响应：{"status":"ok","ai_configured":true}

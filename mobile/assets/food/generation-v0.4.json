@@ -1,0 +1,89 @@
+{
+  "generator": "Codex built-in imagegen",
+  "date": "2026-12-13",
+  "groups": {
+    "vegetables": [
+      "roasted pumpkin slices",
+      "broccoli florets alone",
+      "carrot slices",
+      "corn cob",
+      "cooked potato cubes",
+      "a whole tomato",
+      "cucumber slices",
+      "Chinese cabbage leaves",
+      "lettuce leaves"
+    ],
+    "proteins": [
+      "cooked diced chicken breast cubes",
+      "a cooked whole chicken breast fillet",
+      "one cooked chicken drumstick",
+      "cooked pork slices",
+      "cooked beef slices",
+      "cooked boneless white fish fillet pieces",
+      "a whole cooked fish",
+      "peeled cooked shrimp without shells",
+      "whole cooked shrimp with shells"
+    ],
+    "staples": [
+      "a bowl of steamed rice",
+      "a bowl of plain noodles",
+      "two slices of toast bread",
+      "a steamed white mantou bun",
+      "three dumplings",
+      "a baozi steamed stuffed bun",
+      "a bowl of oatmeal porridge",
+      "a roasted orange sweet potato cut in half",
+      "a purple sweet potato cut in half"
+    ],
+    "fruit": [
+      "a red apple",
+      "a banana",
+      "an orange cut in half",
+      "a bunch of purple grapes",
+      "three strawberries",
+      "a watermelon slice",
+      "a pear",
+      "white tofu cubes",
+      "brown firm dried tofu cubes"
+    ],
+    "basics": [
+      "a boiled egg cut in half",
+      "a sunny side up fried egg",
+      "a small plate of scrambled eggs",
+      "a glass of white milk",
+      "a cup of yogurt",
+      "a glass of pale soy milk",
+      "a ceramic cup of amber tea",
+      "a cup of black coffee",
+      "a glass of clear drinking water"
+    ],
+    "dishes": [
+      "a small plate of kung pao diced chicken and peanuts",
+      "a plate of Chinese scrambled eggs with tomatoes",
+      "a bowl of egg fried rice",
+      "a bowl of century egg and pork congee",
+      "a piece of crispy fried chicken",
+      "a small serving of french fries",
+      "a hamburger",
+      "a pizza slice",
+      "a small bowl of mixed vegetable salad"
+    ]
+  },
+  "sources": {
+    "vegetables": "/Users/carp/.codex/generated_images/01a25029-ac22-7390-a336-f46095758e48/exec-27e51ab2-1102-4fcf-b7ba-2b9484d4dc03.png",
+    "proteins": "/Users/carp/.codex/generated_images/01a25029-ac22-7390-a336-f46095758e48/exec-6b64ea6b-ca58-41b2-9713-a25f8f919128.png",
+    "staples": "/Users/carp/.codex/generated_images/01a25029-ac22-7390-a336-f46095758e48/exec-430788f9-8212-4c31-9469-b6dbb14ae5ba.png",
+    "fruit": "/Users/carp/.codex/generated_images/01a25029-ac22-7390-a336-f46095758e48/exec-6b6b8a91-8519-4af7-af1f-07c6dce8d4f1.png",
+    "basics": "/Users/carp/.codex/generated_images/01a25029-ac22-7390-a336-f46095758e48/exec-a3a54d6e-fdb8-43f3-96d7-e0a7880f6f91.png",
+    "dishes": "/Users/carp/.codex/generated_images/01a25029-ac22-7390-a336-f46095758e48/exec-7b945d26-0d29-4c11-9955-08c707d201e6.png"
+  },
+  "prompts": {
+    "vegetables": "Use case: stylized-concept. Asset type: ONE square transparent sprite-sheet atlas for a minimalist Chinese food journal app. Exact invisible 3 by 3 grid, 9 equal square cells. No labels, words, letters, separators, borders or logos. Each cell contains exactly one isolated food illustration centered in the central 65% with generous transparent margin; absolutely nothing crosses cell boundaries. Consistent small hand-painted gouache cartoon style, soft natural shading, clean recognizable shapes, muted appetizing colours, same slight overhead perspective and scale. Transparent background. Exact row-major subjects, left to right, top to bottom: 1. roasted pumpkin slices; 2. broccoli florets alone; 3. carrot slices; 4. corn cob; 5. cooked potato cubes; 6. a whole tomato; 7. cucumber slices; 8. Chinese cabbage leaves; 9. lettuce leaves. These are different food subjects, preserve their distinctive shape. No extra decoration or garnishes.",
+    "proteins": "Use case: stylized-concept. Asset type: ONE square transparent sprite-sheet atlas for a minimalist Chinese food journal app. Exact invisible 3 by 3 grid, 9 equal square cells. No labels, words, letters, separators, borders or logos. Each cell contains exactly one isolated food illustration centered in the central 65% with generous transparent margin; absolutely nothing crosses cell boundaries. Consistent small hand-painted gouache cartoon style, soft natural shading, clean recognizable shapes, muted appetizing colours, same slight overhead perspective and scale. Transparent background. Exact row-major subjects, left to right, top to bottom: 1. cooked diced chicken breast cubes; 2. a cooked whole chicken breast fillet; 3. one cooked chicken drumstick; 4. cooked pork slices; 5. cooked beef slices; 6. cooked boneless white fish fillet pieces; 7. a whole cooked fish; 8. peeled cooked shrimp without shells; 9. whole cooked shrimp with shells. These are different food subjects, preserve their distinctive shape. No extra decoration or garnishes.",
+    "staples": "Use case: stylized-concept. Asset type: ONE square transparent sprite-sheet atlas for a minimalist Chinese food journal app. Exact invisible 3 by 3 grid, 9 equal square cells. No labels, words, letters, separators, borders or logos. Each cell contains exactly one isolated food illustration centered in the central 65% with generous transparent margin; absolutely nothing crosses cell boundaries. Consistent small hand-painted gouache cartoon style, soft natural shading, clean recognizable shapes, muted appetizing colours, same slight overhead perspective and scale. Transparent background. Exact row-major subjects, left to right, top to bottom: 1. a bowl of steamed rice; 2. a bowl of plain noodles; 3. two slices of toast bread; 4. a steamed white mantou bun; 5. three dumplings; 6. a baozi steamed stuffed bun; 7. a bowl of oatmeal porridge; 8. a roasted orange sweet potato cut in half; 9. a purple sweet potato cut in half. These are different food subjects, preserve their distinctive shape. No extra decoration or garnishes.",
+    "fruit": "Use case: stylized-concept. Asset type: ONE square transparent sprite-sheet atlas for a minimalist Chinese food journal app. Exact invisible 3 by 3 grid, 9 equal square cells. No labels, words, letters, separators, borders or logos. Each cell contains exactly one isolated food illustration centered in the central 65% with generous transparent margin; absolutely nothing crosses cell boundaries. Consistent small hand-painted gouache cartoon style, soft natural shading, clean recognizable shapes, muted appetizing colours, same slight overhead perspective and scale. Transparent background. Exact row-major subjects, left to right, top to bottom: 1. a red apple; 2. a banana; 3. an orange cut in half; 4. a bunch of purple grapes; 5. three strawberries; 6. a watermelon slice; 7. a pear; 8. white tofu cubes; 9. brown firm dried tofu cubes. These are different food subjects, preserve their distinctive shape. No extra decoration or garnishes.",
+    "basics": "Use case: stylized-concept. Asset type: ONE square transparent sprite-sheet atlas for a minimalist Chinese food journal app. Exact invisible 3 by 3 grid, 9 equal square cells. No labels, words, letters, separators, borders or logos. Each cell contains exactly one isolated food illustration centered in the central 65% with generous transparent margin; absolutely nothing crosses cell boundaries. Consistent small hand-painted gouache cartoon style, soft natural shading, clean recognizable shapes, muted appetizing colours, same slight overhead perspective and scale. Transparent background. Exact row-major subjects, left to right, top to bottom: 1. a boiled egg cut in half; 2. a sunny side up fried egg; 3. a small plate of scrambled eggs; 4. a glass of white milk; 5. a cup of yogurt; 6. a glass of pale soy milk; 7. a ceramic cup of amber tea; 8. a cup of black coffee; 9. a glass of clear drinking water. These are different food subjects, preserve their distinctive shape. No extra decoration or garnishes.",
+    "dishes": "Use case: stylized-concept. Asset type: ONE square transparent sprite-sheet atlas for a minimalist Chinese food journal app. Exact invisible 3 by 3 grid, 9 equal square cells. No labels, words, letters, separators, borders or logos. Each cell contains exactly one isolated food illustration centered in the central 65% with generous transparent margin; absolutely nothing crosses cell boundaries. Consistent small hand-painted gouache cartoon style, soft natural shading, clean recognizable shapes, muted appetizing colours, same slight overhead perspective and scale. Transparent background. Exact row-major subjects, left to right, top to bottom: 1. a small plate of kung pao diced chicken and peanuts; 2. a plate of Chinese scrambled eggs with tomatoes; 3. a bowl of egg fried rice; 4. a bowl of century egg and pork congee; 5. a piece of crispy fried chicken; 6. a small serving of french fries; 7. a hamburger; 8. a pizza slice; 9. a small bowl of mixed vegetable salad. These are different food subjects, preserve their distinctive shape. No extra decoration or garnishes."
+  },
+  "protein_background_cleanup_prompt": "Edit this food illustration atlas. Remove ALL beige/brown paper texture and glow behind the foods. Background must be fully transparent alpha=0 with no dots, color, paper, shadows or halo anywhere between illustrations. Preserve all nine isolated food illustrations, exact layout, shapes, colors and grid positions. This is a UI sprite atlas: three columns and three rows, each food completely within its equal square cell with padding. Row1 diced chicken breast cubes, chicken breast fillet, chicken drumstick. Row2 pork slices, beef slices, boneless fish fillet. Row3 whole cooked fish, peeled shrimp, whole shell-on shrimp. Keep gouache painted appearance on food only. No text or grid."
+}

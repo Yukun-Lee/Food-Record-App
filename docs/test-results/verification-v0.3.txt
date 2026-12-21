@@ -1,0 +1,12 @@
+2026-12-13 / C 极简营养与整餐贴纸
+后端 pytest: 22 passed
+Flutter analyze: No issues found
+Flutter tests: 6 passed
+390x844 样例页面渲染及320像素窄屏布局: passed（非真机截图）
+整餐模型: U2Netp，权重 SHA256 已核对上游值
+真实原照片本地分割: RGBA，alpha 范围 0..255，首次约 0.344s
+临时数据库联通验证: analyses 201, sticker 200, meals 201, summary 451 kcal
+联通验证的营养响应重放已保存真实 API 样例，不是另一次外部 API 调用
+Web build: passed
+Android debug build: passed
+APK signature: 与 v0.2 相同，可覆盖安装；真机回归待执行

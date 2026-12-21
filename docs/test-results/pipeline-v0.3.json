@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-13",
+  "nutrition_source": "已保存的真实视觉响应，用测试替身重放，未再次调用外部 API",
+  "segmentation_source": "实际本地 U2Netp 推理",
+  "analysis_status": 201,
+  "sticker_status": 200,
+  "save_status": 201,
+  "summary": {
+    "day": "2026-12-13",
+    "meal_count": 1,
+    "total_calories": 451.0,
+    "total_protein": null,
+    "missing_protein_count": 1,
+    "total_fat": null,
+    "missing_fat_count": 1,
+    "total_carbs": 47.4,
+    "missing_carbs_count": 0
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "status": 201,
+  "result": {
+    "id": "989fc02d-cc67-43b8-9917-d68b0c571b21",
+    "is_food": true,
+    "items": [
+      {
+        "name": "煎蛋",
+        "grams": 50.0,
+        "calories": 90.0,
+        "protein": 6.3,
+        "fat": 6.8,
+        "carbs": 0.7,
+        "category": "egg",
+        "source_index": 0,
+        "bbox": [
+          390.0,
+          0.0,
+          737.0,
+          602.0
+        ],
+        "sticker_available": true
+      },
+      {
+        "name": "午餐肉（两片）",
+        "grams": 60.0,
+        "calories": 180.0,
+        "protein": 8.4,
+        "fat": 14.4,
+        "carbs": 1.2,
+        "category": "meat",
+        "source_index": 1,
+        "bbox": [
+          688.0,
+          52.0,
+          1000.0,
+          465.0
+        ],
+        "sticker_available": true
+      },
+      {
+        "name": "炒饭（含少量碎肉/油渣）",
+        "grams": 180.0,
+        "calories": 270.0,
+        "protein": 5.4,
+        "fat": 8.1,
+        "carbs": 43.2,
+        "category": "grain",
+        "source_index": 2,
+        "bbox": [
+          425.0,
+          480.0,
+          967.0,
+          999.0
+        ],
+        "sticker_available": true
+      },
+      {
+        "name": "茶（杯中液体，含茶包）",
+        "grams": 200.0,
+        "calories": 2.0,
+        "protein": null,
+        "fat": null,
+        "carbs": 0.5,
+        "category": "drink",
+        "source_index": 3,
+        "bbox": [
+          0.0,
+          0.0,
+          250.0,
+          610.0
+        ],
+        "sticker_available": true
+      }
+    ],
+    "note": "估算依据：基于常见份量与视觉比例。煎蛋按单个中等大小（约50g）；午餐肉两片厚切约60g；炒饭体积约占盘面1/2，密度近似米饭+少量油，取180g；茶按标准杯容量200ml估算，热量极低。未计入茶包固体残留及微量调味料。",
+    "estimated": true
+  }
+}

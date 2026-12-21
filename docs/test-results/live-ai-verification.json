@@ -1,0 +1,54 @@
+{
+  "sample": "Spam Meal.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Spam_Meal.jpg",
+  "author": "Bing Ramos",
+  "license": "CC BY 2.0",
+  "model": "qwen3-vl-plus",
+  "test_database": "temporary, isolated from production",
+  "analysis_status": 201,
+  "result": {
+    "id": "1dcc31c2-0883-4672-86c8-686f96bf04fc",
+    "is_food": true,
+    "items": [
+      {
+        "name": "煎蛋（单个，全熟）",
+        "grams": 50.0,
+        "calories": 70.0,
+        "protein": 6.3,
+        "fat": 4.8,
+        "carbs": 0.7
+      },
+      {
+        "name": "午餐肉（两片，约标准罐装）",
+        "grams": 60.0,
+        "calories": 150.0,
+        "protein": 8.0,
+        "fat": 12.0,
+        "carbs": 1.0
+      },
+      {
+        "name": "炒饭（含少量碎坚果/油炸物）",
+        "grams": 180.0,
+        "calories": 288.0,
+        "protein": 6.0,
+        "fat": 8.0,
+        "carbs": 48.0
+      }
+    ],
+    "note": "估算依据：基于常见份量与典型营养密度。煎蛋按中等大小（约50g）估算；午餐肉两片取自标准罐头（每片约30g，总重60g），脂肪较高；炒饭体积约占盘面1/2，按180g估算（含米+少量油及碎料）。未计入茶水（仅茶包与水，热量可忽略）。所有数值为近似值，实际因烹饪方式、品牌差异可能浮动。",
+    "estimated": true
+  },
+  "save_status": 201,
+  "summary": {
+    "day": "2026-12-09",
+    "meal_count": 1,
+    "total_calories": 508.0,
+    "total_protein": 20.3,
+    "missing_protein_count": 0,
+    "total_fat": 24.8,
+    "missing_fat_count": 0,
+    "total_carbs": 49.7,
+    "missing_carbs_count": 0
+  },
+  "passed": true
+}

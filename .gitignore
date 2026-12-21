@@ -1,0 +1,27 @@
+.DS_Store
+~$*
+.tools/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+backend/data/
+mobile/.dart_tool/
+mobile/build/
+mobile/android/local.properties
+mobile/ios/Pods/
+mobile/ios/Flutter/Generated.xcconfig
+mobile/.idea/
+mobile/*.iml
+mobile/android/*.iml
+*.log
+
+# Local configuration and Android build artifacts
+.env
+.env.*
+!.env.example
+*.apk
+*.aab
+*.apks
+/deliverables/
