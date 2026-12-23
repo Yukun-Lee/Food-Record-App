@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' show PointerDeviceKind;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
@@ -12,7 +11,6 @@ import 'package:food_journal/food_catalog.dart';
 import 'package:food_journal/main.dart' show JournalScreen;
 import 'package:food_journal/meal_carousel.dart';
 import 'package:food_journal/meal_editor.dart';
-import 'package:food_journal/nutrition_ui.dart' show FoodTile, MealPhoto, WeekStrip, accent;
 import 'package:food_journal/record_entry.dart';
 import 'package:food_journal/trends_screen.dart';
 import 'package:image/image.dart' as image;
@@ -77,22 +75,6 @@ Widget page(Widget child, {double scale = 1}) => MaterialApp(
         data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(scale)),
         child: c!),
     home: child);
-void expectHomeSplit(WidgetTester tester) {
-  final screenWidth =
-      tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  final topSpace = screenWidth >= 500 ? 12.0 : 8.0;
-  expect(tester.getTopLeft(find.byType(AppBar)).dy, closeTo(topSpace, .01));
-  final overview = tester.getRect(
-    find.byKey(const ValueKey('home-overview-region')),
-  );
-  final meals = tester.getRect(find.byKey(const ValueKey('home-meals-region')));
-  const toolbarHeight = 48.0;
-  final total = toolbarHeight + overview.height + meals.height;
-  expect(overview.bottom, closeTo(meals.top, .01));
-  expect((toolbarHeight + overview.height) / total, closeTo(.45, .002));
-  expect(meals.height / total, closeTo(.55, .002));
-}
-
 void main() {
   test('食物匹配覆盖误配、别名、形状与混合菜示意', () {
     for (final e in {
@@ -152,7 +134,9 @@ void main() {
         t.widgetList<MealCard>(find.byType(MealCard)).last.meal['id'];
     expect(front(), 3);
     expect(card(1), findsNothing);
-    expect(card(2), findsNothing);
+    expect(t.getRect(card(2)).left, greaterThan(t.getRect(card(3)).left));
+    expect(t.getRect(card(2)).left, lessThan(t.getRect(card(3)).right));
+    expect(t.getRect(card(2)).right, greaterThan(t.getRect(card(3)).right));
     final firstList = find.byKey(const PageStorageKey('foods-3'));
     final first = t.widget<ListView>(firstList).controller!;
     await t.drag(firstList, const Offset(0, -350));
@@ -170,13 +154,16 @@ void main() {
     await longSwipe.up();
     await t.pumpAndSettle();
     expect(front(), 2);
-    expect(card(3), findsNothing);
-    expect(card(1), findsNothing);
+    final center = t.getRect(card(2));
+    expect(t.getRect(card(3)).left, lessThan(center.left));
+    expect(t.getRect(card(3)).right, greaterThan(center.left));
+    expect(t.getRect(card(1)).left, lessThan(center.right));
+    expect(t.getRect(card(1)).right, greaterThan(center.right));
     await t.drag(deck, const Offset(-260, 0));
     await t.pumpAndSettle();
     expect(front(), 1);
     expect(card(3), findsNothing);
-    expect(card(2), findsNothing);
+    expect(t.getRect(card(2)).left, lessThan(t.getRect(card(1)).left));
     await t.fling(deck, const Offset(640, 0), 3800);
     await t.pumpAndSettle();
     expect(front(), 2);
@@ -202,7 +189,6 @@ void main() {
     await t.pumpWidget(carousel());
     await t.pumpAndSettle();
     expect(find.byType(MealCard), findsOneWidget);
-    expect(find.byKey(const ValueKey('meal-thumbnail-strip')), findsNothing);
     meals = [];
     await t.pumpWidget(carousel());
     await t.pumpAndSettle();
@@ -346,26 +332,16 @@ void main() {
     final edit = find.byKey(const ValueKey(2));
     final original = find.descendant(of: edit, matching: find.text('查看原照片'));
     final detail = find.byKey(const PageStorageKey('foods-2'));
-    final photo = find.byKey(const ValueKey('meal-preview-2'));
-    final adjust = find.descendant(of: edit, matching: find.text('调整份量与营养'));
     Finder progress(String metric) =>
         find.byKey(ValueKey('daily-$metric-progress'));
     void expectOneScreen() {
-      expectHomeSplit(t);
-      expect(t.getSize(find.byType(WeekStrip)).height, greaterThanOrEqualTo(48));
       expect(
         find.ancestor(of: deck, matching: find.byType(Scrollable)),
         findsNothing,
       );
       expect(t.getBottomLeft(deck).dy, lessThan(t.getTopLeft(add).dy));
       expect(original.hitTestable(), findsOneWidget);
-      expect(adjust.hitTestable(), findsOneWidget);
-      expect(t.getTopRight(photo).dx, lessThan(t.getTopLeft(detail).dx));
-      expect(t.getTopLeft(original).dy, greaterThan(t.getTopLeft(detail).dy));
-      expect(t.getSize(detail).height, greaterThan(48));
-      final strip = find.byKey(const ValueKey('meal-thumbnail-strip'));
-      expect(t.getBottomLeft(strip).dy, lessThan(t.getTopLeft(add).dy));
-      expect(find.byKey(const ValueKey('meal-thumbnail-2')).hitTestable(), findsOneWidget);
+      expect(t.getSize(detail).height, greaterThan(64));
       expect(t.takeException(), isNull);
     }
 
@@ -387,49 +363,9 @@ void main() {
       t.getSize(progress('carbs')).width,
     );
 
-    final returnToday = find.text('回到今天');
-    expect(returnToday, findsNothing);
-    final today = DateTime.now();
-    final otherDay = DateTime(
-      today.year, today.month, today.day + (today.weekday == 7 ? -1 : 1),
-    );
-
-    void expectHighlighted(DateTime date) {
-      final dayTile = find.byWidgetPredicate(
-        (widget) => widget is Semantics &&
-            widget.properties.label == '${date.month}月${date.day}日' &&
-            widget.properties.selected == true,
-      );
-      final highlight = find.descendant(
-        of: dayTile,
-        matching: find.byWidgetPredicate(
-          (widget) => widget is Container &&
-              widget.decoration is BoxDecoration &&
-              (widget.decoration as BoxDecoration).color == accent,
-        ),
-      );
-      const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
-      expect(highlight, findsOneWidget);
-      for (final text in [weekdays[date.weekday - 1], '${date.day}']) {
-        final label = find.descendant(of: highlight, matching: find.text(text));
-        expect(label, findsOneWidget);
-        expect(t.widget<Text>(label).style?.color, Colors.white);
-      }
-    }
-
-    expectHighlighted(today);
-    await t.tap(find.descendant(
-      of: find.byType(WeekStrip),
-      matching: find.text('${otherDay.day}'),
-    ));
-    await t.pumpAndSettle();
-    expect(returnToday.hitTestable(), findsOneWidget);
-    expectHighlighted(otherDay);
     targets = null;
-    await t.tap(returnToday);
+    await t.tap(find.text('回到今天'));
     await t.pumpAndSettle();
-    expect(returnToday, findsNothing);
-    expectHighlighted(today);
     expectOneScreen();
     expect(find.text('774 kcal'), findsOneWidget);
     expect(find.text('47.2 g'), findsOneWidget);
@@ -450,106 +386,9 @@ void main() {
     expectOneScreen();
   });
 
-  testWidgets('桌面首页按 45% 和 55% 分区，固定餐卡容纳三条明细', (t) async {
-    narrow(t, width: 620);
-    final short = {
-      ...meal(1),
-      'analysis_id': 'fixture',
-      'items': [
-        {...food(1), 'name': '砂锅鸡杂（含金针菇、青椒、洋葱等）'},
-      ],
-    };
-    final api = Api(
-      'http://localhost',
-      client: MockClient((request) async {
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode(switch (request.url.path) {
-              '/meals' => [
-                {
-                  ...meal(2),
-                  'items': List.generate(20, (i) => {
-                    ...food(i), 'protein': null, 'fat': null, 'carbs': null,
-                  }),
-                },
-                short,
-              ],
-              '/summary' => {'meal_count': 2, 'total_calories': 348},
-              _ => null,
-            }),
-          ),
-          200,
-        );
-      }),
-    );
-
-    final deck = find.byType(MealCarousel);
-    final add = find.byTooltip('添加记录');
-    Finder photo(int id) => find.byKey(ValueKey('meal-preview-$id'));
-    Finder details(int id) => find.byKey(PageStorageKey('foods-$id'));
-    int active() =>
-        t.widgetList<MealCard>(find.byType(MealCard)).last.meal['id'] as int;
-
-    for (final height in [880.0, 1100.0]) {
-      t.view.physicalSize = Size(620, height);
-      await t.pumpWidget(
-        page(JournalScreen(api: api, username: 'tester', onSignOut: () {})),
-      );
-      await t.pumpAndSettle();
-      expectHomeSplit(t);
-      expect(t.getSize(find.byType(WeekStrip)).height, greaterThanOrEqualTo(60));
-      final deckHeight = t.getSize(deck).height;
-      final mealRegion = find.byKey(const ValueKey('home-meals-region'));
-      expect(
-        t.getBottomLeft(deck).dy,
-        closeTo(t.getBottomLeft(mealRegion).dy - 5, .1),
-      );
-      expect(deckHeight, greaterThan(t.getSize(mealRegion).height * .8));
-      expect(t.getBottomLeft(deck).dy, lessThan(t.getTopLeft(add).dy));
-      expect(active(), 1);
-      expect(t.getTopRight(photo(1)).dx, lessThan(t.getTopLeft(details(1)).dx));
-      expect(find.text('砂锅鸡杂（含金针菇、青椒、洋葱等）').hitTestable(), findsOneWidget);
-      expect(find.text('查看原照片').hitTestable(), findsOneWidget);
-      final cardHeight = t.getSize(find.byKey(const ValueKey(1))).height;
-      expect(t.widget<MealPhoto>(find.byType(MealPhoto)).size, greaterThan(172));
-      final strip = find.byKey(const ValueKey('meal-thumbnail-strip'));
-      expect(
-        t.getTopLeft(strip).dy - t.getBottomLeft(find.byKey(const ValueKey(1))).dy,
-        closeTo(12, .1),
-      );
-      expect(t.getBottomLeft(strip).dy, lessThan(t.getTopLeft(add).dy));
-
-      await t.tap(find.byKey(const ValueKey('meal-thumbnail-2')));
-      await t.pumpAndSettle();
-      expect(active(), 2);
-      expect(t.getSize(deck).height, deckHeight);
-      expect(t.getSize(find.byKey(const ValueKey(2))).height, closeTo(cardHeight, .01));
-      final position = t.widget<ListView>(details(2)).controller!.position;
-      position.jumpTo(0);
-      await t.pumpAndSettle();
-      final viewport = t.getRect(details(2));
-      final tiles = find.byType(FoodTile);
-      expect(t.getRect(tiles.at(2)).bottom, lessThanOrEqualTo(viewport.bottom + .1));
-      final fourth = find.byWidgetPredicate(
-        (widget) => widget is FoodTile && widget.food['name'] == '米饭3',
-      );
-      expect(fourth.hitTestable(), findsNothing);
-      expect(t.getTopRight(photo(2)).dx, lessThan(t.getTopLeft(details(2)).dx));
-      await t.drag(details(2), const Offset(0, -120));
-      await t.pumpAndSettle();
-      expect(position.pixels, greaterThan(0));
-      expect(fourth.hitTestable(), findsOneWidget);
-      expect(active(), 2);
-      await t.drag(details(2), const Offset(135, 0));
-      await t.pumpAndSettle();
-      expect(active(), 1);
-      expect(t.takeException(), isNull);
-    }
-  });
-
-  testWidgets('缩略图从左到右按添加顺序排列，保存后显示新餐并定位缩略图', (t) async {
+  testWidgets('首页餐卡从左到右按添加顺序排列，保存后定位新餐', (t) async {
     narrow(t);
-    var rows = [for (var id = 5; id >= 1; id--) meal(id)];
+    var rows = [meal(3), meal(2), meal(1)];
     final api = Api(
       'http://localhost',
       client: MockClient((request) async {
@@ -574,28 +413,28 @@ void main() {
     await t.pumpAndSettle();
     int front() =>
         t.widgetList<MealCard>(find.byType(MealCard)).last.meal['id'] as int;
-    Finder thumbnail(int id) => find.byKey(ValueKey('meal-thumbnail-$id'));
+    Finder card(int id) => find.descendant(
+      of: find.byKey(ValueKey(id)),
+      matching: find.byType(MealCard),
+    );
+    final deck = find.byKey(const ValueKey('meal-deck-swipe'));
     expect(front(), 1);
-    for (var id = 1; id < 4; id++) {
-      expect(t.getTopLeft(thumbnail(id)).dx, lessThan(t.getTopLeft(thumbnail(id + 1)).dx));
-    }
-    expect(t.widget<Semantics>(thumbnail(1)).properties.selected, isTrue);
+    expect(t.getTopLeft(card(2)).dx, greaterThan(t.getTopLeft(card(1)).dx));
 
-    await t.tap(thumbnail(3));
+    await t.drag(deck, const Offset(-220, 0));
     await t.pumpAndSettle();
-    expect(front(), 3);
-    expect(t.widget<Semantics>(thumbnail(3)).properties.selected, isTrue);
+    expect(front(), 2);
+    expect(t.getTopLeft(card(1)).dx, lessThan(t.getTopLeft(card(2)).dx));
+    expect(t.getTopLeft(card(3)).dx, greaterThan(t.getTopLeft(card(2)).dx));
 
     await t.tap(find.byTooltip('添加记录'));
     await t.pumpAndSettle();
-    rows = [meal(6), ...rows];
+    rows = [meal(4), ...rows];
     Navigator.of(t.element(find.byType(RecordEntryScreen)))
-        .pop({'day': dayKey(DateTime.now()), 'id': 6});
+        .pop({'day': dayKey(DateTime.now()), 'id': 4});
     await t.pumpAndSettle();
-    expect(front(), 6);
-    expect(thumbnail(6).hitTestable(), findsOneWidget);
-    expect(t.getTopLeft(thumbnail(5)).dx, lessThan(t.getTopLeft(thumbnail(6)).dx));
-    expect(t.widget<Semantics>(thumbnail(6)).properties.selected, isTrue);
+    expect(front(), 4);
+    expect(t.getTopLeft(card(3)).dx, lessThan(t.getTopLeft(card(4)).dx));
     expect(t.takeException(), isNull);
   });
 
@@ -648,11 +487,8 @@ void main() {
     );
     await t.pumpAndSettle();
 
-    expect(find.byTooltip('账号'), findsOneWidget);
     await t.tap(find.text('趋势'));
     await t.pumpAndSettle();
-    expect(find.byTooltip('账号'), findsNothing);
-    expect(find.byTooltip('刷新趋势'), findsNothing);
     final chart = find.byWidgetPredicate(
       (widget) => widget is CustomPaint && widget.painter is TrendBars,
     );
@@ -669,7 +505,7 @@ void main() {
 
     t.view.physicalSize = const Size(620, 900);
     await t.pumpAndSettle();
-    expect(t.getSize(chart).height, lessThanOrEqualTo(274));
+    expect(t.getSize(chart).height, lessThanOrEqualTo(214));
     t.view.physicalSize = const Size(320, 568);
     await t.pumpAndSettle();
 
@@ -710,7 +546,7 @@ void main() {
     await t.pumpWidget(page(Scaffold(
         body: TrendsPanel(api: api, initialDay: DateTime(2026, 12, 13)))));
     await t.pumpAndSettle();
-    final oldRange = find.text('12.07 – 12.13');
+    final oldRange = find.text('2026-12-07 — 2026-12-13');
     expect(oldRange, findsOneWidget);
     await t.tap(find.text('月'));
     await t.pump();
@@ -720,62 +556,6 @@ void main() {
     await t.pumpAndSettle();
     expect(oldRange, findsNothing);
     expect(find.text('重试'), findsOneWidget);
-  });
-
-  testWidgets('趋势柱形更新图表上方信息，再次进入时自动读取', (t) async {
-    narrow(t, width: 390);
-    var requests = 0;
-    final api = Api('http://localhost', client: MockClient((request) async {
-      final body = switch (request.url.path) {
-        '/meals' => [],
-        '/summary' => {'meal_count': 0},
-        '/trends' => () {
-          requests++;
-          return {
-            'period': 'week',
-            'anchor': request.url.queryParameters['anchor'],
-            'points': [
-              for (var i = 0; i < 7; i++)
-                {
-                  'key': dayKey(DateTime(2026, 12, i + 7)), 'label': '一二三四五六日'[i],
-                  'meal_count': 1,
-                  'values': {'calories': 500 + i * 100},
-                  'targets': {'calories': 1700 + i * 50},
-                },
-            ],
-          };
-        }(),
-        _ => throw StateError(request.url.path),
-      };
-      return http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
-    }));
-    await t.pumpWidget(
-      page(JournalScreen(api: api, username: 'tester', onSignOut: () {})),
-    );
-    await t.pumpAndSettle();
-    await t.tap(find.text('趋势'));
-    await t.pumpAndSettle();
-    expect(requests, 1);
-    final bubble = find.byKey(const ValueKey('trend-selection-bubble'));
-    final plot = find.byWidgetPredicate(
-      (widget) => widget is CustomPaint && widget.painter is TrendBars,
-    );
-    final rect = t.getRect(plot);
-    expect(t.getBottomLeft(bubble).dy, lessThanOrEqualTo(rect.top));
-    await t.tapAt(rect.topLeft + Offset(TrendBars.columnCenter(rect.width, 7, 1), 30));
-    await t.pumpAndSettle();
-    expect(find.descendant(of: bubble, matching: find.text('600.0 kcal')), findsOneWidget);
-    expect(find.descendant(of: bubble, matching: find.text('目标 1750 kcal')), findsOneWidget);
-    expect(find.descendant(of: bubble, matching: find.text('2026年12月8日')), findsOneWidget);
-
-    await t.tap(find.byTooltip('返回今日餐食'));
-    await t.pumpAndSettle();
-    expect(find.byTooltip('账号'), findsOneWidget);
-    await t.tap(find.text('趋势'));
-    await t.pumpAndSettle();
-    expect(requests, 2);
-    expect(find.descendant(of: bubble, matching: find.text('目标 1750 kcal')), findsOneWidget);
-    expect(t.takeException(), isNull);
   });
 
   testWidgets('餐食跨日保存后，加载失败也不会显示旧日期的餐卡', (t) async {
@@ -994,20 +774,9 @@ void main() {
     expect(calls, ['week', 'year']);
     expect(find.textContaining('记录 2 天'), findsWidgets);
     expect(find.text('150 / 200 kcal / 日 · 75%'), findsOneWidget);
-    final selector = find.byTooltip('切换趋势指标');
-    final selectedOption = find.widgetWithIcon(
-      PopupMenuItem<String>,
-      Icons.check_rounded,
-    );
-    await t.tap(selector);
+    await t.tap(find.byType(DropdownButtonFormField<String>).first);
     await t.pumpAndSettle();
-    expect(t.widget<PopupMenuItem<String>>(selectedOption).value, 'calories');
     await t.tap(find.text('蛋白质').last);
-    await t.pumpAndSettle();
-    await t.tap(selector);
-    await t.pumpAndSettle();
-    expect(t.widget<PopupMenuItem<String>>(selectedOption).value, 'protein');
-    await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
     expect(find.textContaining('营养数据不完整'), findsWidgets);
     expect(t.takeException(), isNull);
@@ -1042,8 +811,7 @@ void main() {
           ),
           scale: 1.6));
       await t.pumpAndSettle();
-      expect(find.byType(MealCard), findsOneWidget);
-      expect(find.byKey(const ValueKey('meal-thumbnail-2')).hitTestable(), findsOneWidget);
+      expect(find.byType(MealCard), findsNWidgets(3));
       expect(t.takeException(), isNull);
     });
   }

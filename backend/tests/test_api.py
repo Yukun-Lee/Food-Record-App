@@ -91,27 +91,6 @@ def test_empty_and_invalid_date(client):
     assert client.get('/meals?limit=999999', headers=headers).status_code == 422
 
 
-def test_recorded_meal_days_follow_moves_deletes_and_account(client):
-    query = '/meals/recorded-days?month=2026-12-19'
-    assert client.get(query).status_code == 401
-    alice, bob = account(client), account(client, 'bobby')
-    first = client.post('/meals', headers=alice, json=meal()).json()['id']
-    duplicate = client.post('/meals', headers=alice, json=meal()).json()['id']
-    later = {**meal(), 'day': '2026-12-31'}
-    client.post('/meals', headers=alice, json=later).raise_for_status()
-    client.post('/meals', headers=bob, json={**meal(), 'day': '2026-12-11'}).raise_for_status()
-
-    assert client.get(query, headers=alice).json() == ['2026-12-09', '2026-12-31']
-    assert client.get(query, headers=bob).json() == ['2026-12-11']
-    moved = {**meal(), 'day': '2027-01-01'}
-    client.put(f'/meals/{first}', headers=alice, json=moved).raise_for_status()
-    assert client.get(query, headers=alice).json() == ['2026-12-09', '2026-12-31']
-    assert client.get('/meals/recorded-days?month=2027-01-01', headers=alice).json() == ['2027-01-01']
-    assert client.delete(f'/meals/{duplicate}', headers=alice).status_code == 204
-    assert client.get(query, headers=alice).json() == ['2026-12-31']
-    assert client.get('/meals/recorded-days?month=invalid', headers=alice).status_code == 422
-
-
 def test_photo_ownership_and_real_image_validation(client, monkeypatch):
     alice, bob = account(client), account(client, 'bobby')
     async def fake_estimate(image):

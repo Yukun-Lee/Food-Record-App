@@ -101,17 +101,12 @@ def test_goal_settings_validate_and_survive_restart(tmp_path, monkeypatch):
     # An existing installation has meals and users, but no goal table yet.
     with initial_app.state.engine.begin() as db:
         db.execute(text('DROP TABLE nutritiongoal'))
-        db.execute(text('DROP TABLE watergoal'))
-        db.execute(text('DROP TABLE waterserving'))
-        db.execute(text('DROP TABLE waterdrink'))
 
     today = date(2026, 12, 13)
     with TestClient(create_app(data_dir)) as upgraded:
         assert upgraded.get('/goals').status_code == 401
         assert upgraded.put('/goals', json=goal_body(today.isoformat(), 2000)).status_code == 401
-        assert upgraded.get('/goals', headers=headers).json() == {
-            'today': today.isoformat(), 'goal': None, 'water_goal_ml': None,
-        }
+        assert upgraded.get('/goals', headers=headers).json() == {'today': today.isoformat(), 'goal': None}
         assert upgraded.get('/summary?day=2026-12-09', headers=headers).json()['total_calories'] == 175
         assert upgraded.put('/goals', headers=headers, json=goal_body(today.isoformat(), 2000)).status_code == 200
         assert upgraded.put('/goals', headers=headers, json=goal_body(today.isoformat(), 1800)).status_code == 200

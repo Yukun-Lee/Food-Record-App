@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'api.dart';
-import 'food_nutrition_presets.dart';
-import 'meal_calendar.dart';
 import 'meal_time.dart';
 import 'nutrition_ui.dart';
 
@@ -27,31 +25,6 @@ class FoodDraft {
           TextEditingController(text: data?[key]?.toString() ?? '');
     }
   }
-  void applyNutritionPreset(FoodNutritionPreset preset) {
-    final enteredWeight = double.tryParse(grams.text);
-    final weight = enteredWeight != null &&
-            enteredWeight.isFinite && enteredWeight > 0 && enteredWeight <= 10000
-        ? enteredWeight
-        : 100.0;
-    if (weight != enteredWeight) grams.text = '100';
-    name.text = preset.name;
-    category = preset.category;
-    previousGrams = weight;
-
-    for (final entry in {
-      calories: preset.calories,
-      nutrients['protein']!: preset.protein,
-      nutrients['fat']!: preset.fat,
-      nutrients['carbs']!: preset.carbs,
-    }.entries) {
-      final controller = entry.key;
-      _baseValues[controller] = entry.value;
-      _baseWeights[controller] = 100;
-      controller.text = (entry.value * weight / 100).toStringAsFixed(2);
-      _lastOutputs[controller] = controller.text;
-    }
-  }
-
   void changeGrams(double next) {
     if (!next.isFinite || next <= 0 || next > 10000) return;
     final previous = previousGrams;
@@ -206,13 +179,6 @@ class _MealEditorState extends State<MealEditor> {
     }
   }
 
-  Future<void> chooseNutritionPreset(FoodDraft food) async {
-    final preset = await showFoodNutritionPresets(context);
-    if (preset != null && mounted && foods.contains(food)) {
-      setState(() => food.applyNutritionPreset(preset));
-    }
-  }
-
   Widget numeric(FoodDraft f, String label, TextEditingController controller,
           {bool weight = false, bool optional = false, String unit = 'g'}) =>
       TextFormField(
@@ -279,11 +245,11 @@ class _MealEditorState extends State<MealEditor> {
                       onPressed: busy
                           ? null
                           : () async {
-                              final d = await showMealDatePicker(
-                                context,
-                                api: widget.api,
-                                initialDate: day,
-                              );
+                              final d = await showDatePicker(
+                                  context: context,
+                                  initialDate: day,
+                                  firstDate: DateTime(2020),
+                                  lastDate: DateTime(2100));
                               if (d != null && mounted) setState(() => day = d);
                             },
                       icon: const Icon(Icons.calendar_today_outlined, size: 18),
@@ -345,14 +311,7 @@ class _MealEditorState extends State<MealEditor> {
                                 validator: (v) => v == null || v.trim().isEmpty
                                     ? '请填写食物名称'
                                     : null),
-                            TextButton.icon(
-                              onPressed: busy || uncertain
-                                  ? null
-                                  : () => chooseNutritionPreset(f),
-                              icon: const Icon(Icons.search, size: 18),
-                              label: const Text('选用营养预设'),
-                            ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 22),
                             LayoutBuilder(builder: (context, c) {
                               final single = c.maxWidth < 240;
                               return Wrap(

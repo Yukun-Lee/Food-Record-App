@@ -5,10 +5,8 @@ import 'nutrition_ui.dart';
 import 'meal_editor.dart';
 import 'record_entry.dart';
 import 'meal_carousel.dart';
-import 'meal_calendar.dart';
 import 'nutrition_goals.dart';
 import 'trends_screen.dart';
-import 'water_tracking.dart';
 export 'meal_editor.dart';
 
 void main() => runApp(const FoodJournalApp());
@@ -270,7 +268,6 @@ class JournalScreen extends StatefulWidget {
 }
 
 class _JournalScreenState extends State<JournalScreen> {
-  static const double _homeToolbarHeight = 48;
   DateTime day = DateTime.now();
   List<dynamic> meals = [];
   Map<String, dynamic> summary = {};
@@ -362,16 +359,6 @@ class _JournalScreenState extends State<JournalScreen> {
     load();
   }
 
-  void waterChanged(String savedDay, Map updates, {required bool recorded}) {
-    if (!mounted) return;
-    setState(() {
-      if (savedDay == dayKey(day) && summary['water'] is Map) {
-        summary = {...summary, 'water': {...summary['water'] as Map, ...updates}};
-      }
-      if (recorded) revision++;
-    });
-  }
-
   Future<void> add() async {
     await changed(await Navigator.push<Map<String, dynamic>>(
         context,
@@ -416,9 +403,11 @@ class _JournalScreenState extends State<JournalScreen> {
     }
   }
 
-  PreferredSizeWidget journalAppBar(BuildContext context) {
-    final appBar = AppBar(
-      toolbarHeight: tab == 0 ? _homeToolbarHeight : kToolbarHeight,
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    resizeToAvoidBottomInset: false,
+    appBar: AppBar(
+      toolbarHeight: tab == 0 ? 48 : kToolbarHeight,
       leading: tab == 0
           ? null
           : IconButton(
@@ -454,7 +443,7 @@ class _JournalScreenState extends State<JournalScreen> {
               style: const TextStyle(fontWeight: FontWeight.w700, color: ink),
             ),
       actions: [
-        if (tab == 0 && !DateUtils.isSameDay(day, DateTime.now()))
+        if (tab == 0)
           TextButton(
             onPressed: () => changeDay(DateTime.now()),
             style: TextButton.styleFrom(
@@ -468,43 +457,28 @@ class _JournalScreenState extends State<JournalScreen> {
             tooltip: '选择日期',
             icon: const Icon(Icons.calendar_month_outlined),
             onPressed: () async {
-              final d = await showMealDatePicker(
-                context,
-                api: widget.api,
+              final d = await showDatePicker(
+                context: context,
                 initialDate: day,
+                firstDate: DateTime(2020),
+                lastDate: DateTime(2100),
               );
               if (d != null && mounted) changeDay(d);
             },
           ),
-        if (tab == 0)
-          PopupMenuButton<String>(
-            tooltip: '账号',
-            onSelected: (_) => widget.onSignOut(),
-            icon: const Icon(Icons.person_outline),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'logout',
-                child: Text('${widget.username} · 退出登录'),
-              ),
-            ],
-          ),
+        PopupMenuButton<String>(
+          tooltip: '账号',
+          onSelected: (_) => widget.onSignOut(),
+          icon: const Icon(Icons.person_outline),
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              value: 'logout',
+              child: Text('${widget.username} · 退出登录'),
+            ),
+          ],
+        ),
       ],
-    );
-    if (tab != 0) return appBar;
-    final topSpace = MediaQuery.sizeOf(context).width >= 500 ? 12.0 : 8.0;
-    return PreferredSize(
-      preferredSize: Size.fromHeight(_homeToolbarHeight + topSpace),
-      child: Padding(
-        padding: EdgeInsets.only(top: topSpace),
-        child: appBar,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    resizeToAvoidBottomInset: false,
-    appBar: journalAppBar(context),
+    ),
     bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
         ? null
         : SafeArea(
@@ -581,12 +555,7 @@ class _JournalScreenState extends State<JournalScreen> {
       children: [
         journalHome(),
         visitedTrends
-            ? TrendsPanel(
-                api: widget.api,
-                initialDay: day,
-                revision: revision,
-                active: tab == 1,
-              )
+            ? TrendsPanel(api: widget.api, initialDay: day, revision: revision)
             : const SizedBox.shrink(),
         visitedGoals
             ? NutritionGoalSettings(api: widget.api, onSaved: goalsSaved)
@@ -597,264 +566,218 @@ class _JournalScreenState extends State<JournalScreen> {
 
   Widget journalHome() => LayoutBuilder(
     builder: (context, constraints) {
-      final bodyHeight = constraints.maxHeight;
-      final water = summary['water'] as Map?;
-      final compactWater = bodyHeight < 560;
-      final waterHeight = water == null ? 0.0 : (compactWater ? 50.0 : 76.0);
-      // The toolbar and water card both count toward the upper 45%.
-      final upperBodyHeight =
-          ((bodyHeight + _homeToolbarHeight) * .45 - _homeToolbarHeight)
-              .clamp(0.0, bodyHeight);
-      final overviewHeight = (upperBodyHeight - waterHeight)
-          .clamp(0.0, upperBodyHeight);
-      final compact = overviewHeight < 190;
-      final spacious = constraints.maxWidth >= 500 && overviewHeight >= 270;
-      final weekHeight = spacious
-          ? 68.0
-          : compact
-          ? 48.0
-          : 60.0;
-      final inset = spacious ? 24.0 : 16.0;
-      return Column(
+      final wide =
+          constraints.maxWidth >= 520 &&
+          constraints.maxWidth > constraints.maxHeight;
+      return Padding(
         key: const PageStorageKey('journal-home'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            key: const ValueKey('home-overview-region'),
-            height: overviewHeight,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                inset,
-                spacious ? 12 : 0,
-                inset,
-                compact ? 2 : 7,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 5),
+        child: wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: journalOverview(compact: true)),
+                  const SizedBox(width: 12),
+                  Expanded(child: mealSection()),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  journalOverview(compact: constraints.maxHeight < 510),
+                  SizedBox(height: constraints.maxHeight < 510 ? 8 : 16),
+                  Expanded(child: mealSection()),
+                ],
               ),
-              child: journalOverview(
-                compact: compact,
-                spacious: spacious,
-                weekHeight: weekHeight,
-                oneRow: overviewHeight - weekHeight < 85,
-              ),
-            ),
-          ),
-          if (water != null)
-            SizedBox(
-              height: waterHeight,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(inset, 2, inset, 2),
-                child: WaterTrackingCard(
-                  key: ValueKey('home-water-${dayKey(day)}'),
-                  api: widget.api,
-                  day: day,
-                  data: water,
-                  enabled: !busy && summary['is_future'] != true,
-                  compact: compactWater,
-                  onChanged: waterChanged,
-                ),
-              ),
-            ),
-          Expanded(
-            child: Padding(
-              key: const ValueKey('home-meals-region'),
-              padding: EdgeInsets.fromLTRB(inset, compact ? 4 : 12, inset, 5),
-              child: mealSection(),
-            ),
-          ),
-        ],
       );
     },
   );
 
-  Widget journalOverview({
-    required bool compact,
-    required bool spacious,
-    required double weekHeight,
-    required bool oneRow,
-  }) => Column(
+  Widget journalOverview({required bool compact}) => Column(
+    mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      WeekStrip(
-        day: day,
-        onChanged: changeDay,
-        height: weekHeight,
-        compact: compact,
-      ),
-      SizedBox(
-        height: spacious
-            ? 17
-            : compact
-            ? 4
-            : 10,
-      ),
-      Expanded(
-        child: dailySummary(
-          compact: compact,
-          spacious: spacious,
-          oneRow: oneRow,
-        ),
-      ),
+      WeekStrip(day: day, onChanged: changeDay),
+      SizedBox(height: compact ? 8 : 13),
+      dailySummary(compact: compact),
     ],
   );
 
-  Widget mealSection() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            const Text(
-              '本日餐食',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-            ),
-            const Spacer(),
-            Text(
-              '${meals.length} 餐',
-              style: const TextStyle(color: nutritionMuted),
-            ),
-          ],
-        ),
-        if (busy) const LinearProgressIndicator(minHeight: 2),
-        Expanded(
-          child: meals.isNotEmpty
-              ? MealCarousel(
-                  key: ValueKey(dayKey(day)),
-                  api: widget.api,
-                  meals: meals,
-                  selectedId: selectedId,
-                  onEdit: edit,
-                  onDelete: delete,
-                )
-              : Center(
-                  child: error != null
-                      ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(error!, textAlign: TextAlign.center),
-                            TextButton(
-                              onPressed: load,
-                              child: const Text('重新加载'),
-                            ),
-                          ],
-                        )
-                      : busy
-                      ? null
-                      : const Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.restaurant_outlined,
-                              size: 30,
-                              color: accent,
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              '记录这一日的第一餐',
-                              style: TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              '点击下方加号开始记录',
-                              style: TextStyle(color: nutritionMuted),
-                            ),
-                          ],
-                        ),
-                ),
-        ),
-        if (error != null && meals.isNotEmpty)
-          TextButton(onPressed: load, child: Text('$error · 重新加载')),
-      ],
-    );
-  }
+  Widget mealSection() => Column(
+    children: [
+      Row(
+        children: [
+          const Text(
+            '本日餐食',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          ),
+          const Spacer(),
+          Text(
+            '${meals.length} 餐',
+            style: const TextStyle(color: nutritionMuted),
+          ),
+        ],
+      ),
+      if (busy) const LinearProgressIndicator(minHeight: 2),
+      Expanded(
+        child: meals.isNotEmpty
+            ? MealCarousel(
+                key: ValueKey(dayKey(day)),
+                api: widget.api,
+                meals: meals,
+                selectedId: selectedId,
+                onEdit: edit,
+                onDelete: delete,
+              )
+            : Center(
+                child: error != null
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(error!, textAlign: TextAlign.center),
+                          TextButton(
+                            onPressed: load,
+                            child: const Text('重新加载'),
+                          ),
+                        ],
+                      )
+                    : busy
+                    ? null
+                    : const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.restaurant_outlined,
+                            size: 30,
+                            color: accent,
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            '记录这一日的第一餐',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            '点击下方加号开始记录',
+                            style: TextStyle(color: nutritionMuted),
+                          ),
+                        ],
+                      ),
+              ),
+      ),
+      if (error != null && meals.isNotEmpty)
+        TextButton(onPressed: load, child: Text('$error · 重新加载')),
+    ],
+  );
 
-  Widget dailySummary({
-    required bool compact,
-    required bool spacious,
-    required bool oneRow,
-  }) {
+  Widget dailySummary({required bool compact}) {
     final hasRecords = (summary['meal_count'] as num? ?? 0) > 0;
     final targets = summary['targets'] as Map?;
     final future = summary['is_future'] == true;
     final canSetGoal = targets == null && !future && !busy && error == null;
-    final footnote = Text(
-      future ? '未到日期' : 'AI 数据为估算，缺失营养不计作零',
-      style: TextStyle(
-        fontSize: compact ? 10 : 11,
-        height: 1.2,
-        color: nutritionMuted,
-      ),
+    const note = Text(
+      'AI 数据为估算，缺失营养不计作零',
+      style: TextStyle(fontSize: 11, height: 1.2, color: nutritionMuted),
     );
 
-    Widget metric(String name, Color color) => _DailyMetric(
-      metric: name,
-      actual: hasRecords ? summary['total_$name'] as num? : null,
-      target: targets?[name] as num?,
-      color: color,
-      pending: busy || error != null,
-      compact: compact,
-      spacious: spacious,
-      inline: compact && !oneRow && name == 'calories',
-    );
+    Widget metric(String name, Color color, {bool inline = false}) {
+      return _DailyMetric(
+        metric: name,
+        actual: hasRecords ? summary['total_$name'] as num? : null,
+        target: targets?[name] as num?,
+        color: color,
+        inline: inline,
+        pending: busy || error != null,
+      );
+    }
 
     final macros = Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final entry in macroColors.entries) ...[
-          if (entry.key != 'protein') SizedBox(width: spacious ? 12 : 6),
+          if (entry.key != 'protein') const SizedBox(width: 14),
           Expanded(child: metric(entry.key, entry.value)),
         ],
       ],
     );
-    final energy = metric('calories', accent);
-    final gap = spacious
-        ? 14.0
-        : compact
-        ? 4.0
-        : 8.0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: oneRow
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(flex: 4, child: energy),
-                    const SizedBox(width: 5),
-                    Expanded(flex: 7, child: macros),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(flex: compact ? 10 : 11, child: energy),
-                    SizedBox(height: gap),
-                    Expanded(flex: 10, child: macros),
-                  ],
-                ),
-        ),
-        SizedBox(height: compact ? 3 : 8),
-        if (canSetGoal)
-          Row(
-            children: [
-              Expanded(child: footnote),
-              TextButton(
-                onPressed: openGoals,
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  minimumSize: Size(0, compact ? 22 : 30),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                ),
-                child: Text(
-                  '设置营养目标',
-                  style: TextStyle(fontSize: compact ? 11 : 12),
-                ),
-              ),
-            ],
-          )
-        else
-          footnote,
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontal = constraints.maxWidth >= 470;
+        final energy = Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 10 : 13,
+            vertical: compact ? 6 : 11,
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0xffeaf2eb),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: metric('calories', accent, inline: !horizontal),
+        );
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xffe8e8e0)),
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              12,
+              compact ? 7 : 11,
+              12,
+              compact ? 5 : 10,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (horizontal)
+                  Row(
+                    children: [
+                      Expanded(flex: 4, child: energy),
+                      const SizedBox(width: 18),
+                      Expanded(flex: 6, child: macros),
+                    ],
+                  )
+                else ...[
+                  energy,
+                  SizedBox(height: compact ? 7 : 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: macros,
+                  ),
+                ],
+                if (canSetGoal)
+                  Row(
+                    children: [
+                      const Expanded(child: note),
+                      TextButton(
+                        onPressed: openGoals,
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                        ),
+                        child: const Text(
+                          '设置营养目标',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  SizedBox(height: compact ? 5 : 9),
+                  if (future)
+                    const Text(
+                      '未到日期',
+                      style: TextStyle(fontSize: 11, color: nutritionMuted),
+                    )
+                  else
+                    note,
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -863,7 +786,7 @@ class _DailyMetric extends StatelessWidget {
   final String metric;
   final num? actual, target;
   final Color color;
-  final bool pending, compact, spacious, inline;
+  final bool pending, inline;
 
   const _DailyMetric({
     required this.metric,
@@ -871,8 +794,6 @@ class _DailyMetric extends StatelessWidget {
     required this.target,
     required this.color,
     required this.pending,
-    required this.compact,
-    required this.spacious,
     required this.inline,
   });
 
@@ -890,19 +811,12 @@ class _DailyMetric extends StatelessWidget {
     final suffix = goal == null
         ? (value == null ? '' : ' $unit')
         : ' / ${nutritionAmount(goal)} $unit';
-    final ratio = value != null && goal != null ? value / goal : null;
-    final labelColor = primary ? const Color(0xffdceedf) : nutritionMuted;
+    final ratio = value == null || goal == null
+        ? 0.0
+        : (value / goal).clamp(0.0, 1.0);
     final label = Text(
       primary ? '当日已记录热量' : nutritionMetrics[metric]!,
-      style: TextStyle(
-        fontSize: spacious
-            ? 13
-            : compact
-            ? 10
-            : 11,
-        height: 1.15,
-        color: labelColor,
-      ),
+      style: const TextStyle(fontSize: 12, height: 1.15, color: nutritionMuted),
     );
     final amountText = FittedBox(
       fit: BoxFit.scaleDown,
@@ -916,132 +830,53 @@ class _DailyMetric extends StatelessWidget {
             TextSpan(
               text: suffix,
               style: TextStyle(
-                fontSize: primary ? (compact ? 12 : 15) : 11,
+                fontSize: primary ? 14 : 12,
                 fontWeight: FontWeight.w500,
-                color: labelColor,
+                color: nutritionMuted,
               ),
             ),
           ],
         ),
         style: TextStyle(
-          fontSize: primary
-              ? (spacious
-                    ? 41
-                    : compact
-                    ? 28
-                    : 34)
-              : (spacious ? 23 : 17),
+          fontSize: primary ? (value == null ? 23 : 32) : 17,
           fontWeight: FontWeight.w700,
-          color: primary ? Colors.white : ink,
-          height: 1.08,
+          color: primary ? const Color(0xff194d3b) : ink,
+          height: 1.06,
         ),
       ),
     );
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: spacious
-            ? 15
-            : compact
-            ? 8
-            : 11,
-        vertical: spacious
-            ? 19
-            : compact
-            ? 3
-            : 9,
-      ),
-      decoration: BoxDecoration(
-        color: primary ? const Color(0xff24543f) : const Color(0xfffffefa),
-        borderRadius: BorderRadius.circular(spacious ? 18 : 13),
-        border: primary ? null : Border.all(color: const Color(0xffe8e2d6)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: inline
-                ? Row(
-                    children: [
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: label,
-                        ),
-                      ),
-                      const SizedBox(width: 7),
-                      Expanded(child: amountText),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: label,
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: primary && ratio != null && !compact
-                            ? Row(
-                                children: [
-                                  Expanded(child: amountText),
-                                  const SizedBox(width: 10),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 112,
-                                    ),
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: AlignmentDirectional.centerEnd,
-                                      child: Text(
-                                        ratio >= 100
-                                            ? '已达 10000% 以上'
-                                            : '已达 ${(ratio * 100).round()}%',
-                                        style: TextStyle(
-                                          fontSize: spacious ? 13 : 11,
-                                          color: labelColor,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : amountText,
-                      ),
-                    ],
-                  ),
-          ),
-          SizedBox(
-            height: spacious
-                ? 8
-                : compact
-                ? 2
-                : 5,
-          ),
-          ExcludeSemantics(
-            child: LinearProgressIndicator(
-              key: ValueKey('daily-$metric-progress'),
-              value: (ratio ?? 0.0).clamp(0.0, 1.0),
-              minHeight: spacious
-                  ? 5
-                  : compact
-                  ? 3
-                  : 4,
-              borderRadius: BorderRadius.circular(4),
-              color: primary ? const Color(0xffcce8cf) : color,
-              backgroundColor: primary
-                  ? const Color(0xff3e7257)
-                  : const Color(0xffe8ede8),
-              stopIndicatorRadius: 0,
-              trackGap: 0,
-            ),
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (inline)
+          Row(
+            children: [
+              Flexible(child: label),
+              const SizedBox(width: 8),
+              Expanded(child: amountText),
+            ],
+          )
+        else ...[
+          label,
+          const SizedBox(height: 4),
+          amountText,
         ],
-      ),
+        const SizedBox(height: 4),
+        ExcludeSemantics(
+          child: LinearProgressIndicator(
+            key: ValueKey('daily-$metric-progress'),
+            value: ratio,
+            minHeight: 4,
+            borderRadius: BorderRadius.circular(4),
+            color: color,
+            backgroundColor: primary
+                ? const Color(0xffdce8dc)
+                : const Color(0xffe8ede8),
+            stopIndicatorRadius: 0,
+            trackGap: 0,
+          ),
+        ),
+      ],
     );
   }
 }

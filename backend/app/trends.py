@@ -5,7 +5,6 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from sqlmodel import select
 from .models import Meal, Food
-from . import water
 from .goals import targets_by_day
 from .nutrition import METRICS, calorie_total, nutrition_totals
 
@@ -79,7 +78,6 @@ def aggregate(session, user_id, period, anchor, *, today=None):
                     }
             points.append({'key': f'{anchor.year}-{month:02}', 'label': f'{month}月', 'values': v, 'meal_count': sum(day_counts[d] for d in month_days), 'recorded_day_count': len(month_days), 'valid_day_count': {k: len(valid[k]) for k in METRICS}, 'is_future': date(anchor.year,month,1) > today, 'goal_comparison': comparison})
     result = {'period': period, 'anchor': anchor, 'start': start, 'end': end, 'today': today, 'aggregation': 'recorded_day_average' if period == 'year' else 'total', 'points': points}
-    result['water_points'] = water.trend_points(session, user_id, period, start, end, today)
     if day_total is not None:
         result['day_total'] = day_total
     return result

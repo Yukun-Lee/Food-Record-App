@@ -54,38 +54,6 @@ class NutritionGoal(SQLModel, table=True):
     carbs: float
 
 
-class WaterDrink(SQLModel, table=True):
-    user_id: int = Field(foreign_key='user.id', primary_key=True)
-    request_id: str = Field(primary_key=True)
-    day: date = Field(index=True)
-    amount_ml: int
-
-
-class WaterGoal(SQLModel, table=True):
-    user_id: int = Field(foreign_key='user.id', primary_key=True)
-    effective_day: date = Field(primary_key=True)
-    target_ml: int
-
-
-class WaterServing(SQLModel, table=True):
-    user_id: int = Field(foreign_key='user.id', primary_key=True)
-    amount_ml: int
-
-
-class WaterServingInput(BaseModel):
-    amount_ml: int = PField(gt=0, le=10000, strict=True)
-
-
-class WaterDrinkInput(WaterServingInput):
-    day: date
-    request_id: str = PField(min_length=1, max_length=80)
-
-
-class WaterGoalInput(BaseModel):
-    effective_day: date
-    target_ml: int = PField(gt=0, le=50000, strict=True)
-
-
 class NutritionGoalInput(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     effective_day: date
