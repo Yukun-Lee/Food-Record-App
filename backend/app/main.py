@@ -20,7 +20,8 @@ from pwdlib import PasswordHash
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import SQLModel, Session, select, create_engine
 from .models import User, LoginSession, Meal, Food, Analysis, Credentials, MealInput, TextEstimateInput, NutritionGoalInput
-from . import vision, trends, goals
+from .models import WaterDrinkInput, WaterGoalInput, WaterServingInput
+from . import vision, trends, goals, water
 from .stickers import food_sticker
 from .nutrition import calorie_total, nutrition_totals
 from .migrations import upgrade_nutrition
@@ -167,9 +168,10 @@ def create_app(data_dir: Optional[str] = None):
     def current_goal(user: User = Depends(identity), session: Session = Depends(db)):
         today = trends.today_local()
         goal = goals.effective_goal(session, user.id, today)
+        water_goal = water.current_goal(session, user.id, today)
         return {'today': today, 'goal': {
             'effective_day': goal.effective_day, 'targets': goals.targets(goal),
-        } if goal else None}
+        } if goal else None, 'water_goal_ml': water_goal.target_ml if water_goal else None}
 
     @app.put('/goals')
     def update_goal(body: NutritionGoalInput, user: User = Depends(identity), session: Session = Depends(db)):
@@ -177,6 +179,25 @@ def create_app(data_dir: Optional[str] = None):
         if body.effective_day != today:
             raise HTTPException(409, '日期已变更，请核对后再次保存')
         return {'today': today, 'goal': goals.save_goal(session, user.id, body)}
+
+    @app.put('/water/goal')
+    def update_water_goal(body: WaterGoalInput, user: User = Depends(identity), session: Session = Depends(db)):
+        today = trends.today_local()
+        if body.effective_day != today:
+            raise HTTPException(409, '日期已变更，请核对后再次保存')
+        water.save_goal(session, user.id, today, body.target_ml)
+        return {'target_ml': body.target_ml}
+
+    @app.put('/water/serving')
+    def update_water_serving(body: WaterServingInput, user: User = Depends(identity), session: Session = Depends(db)):
+        water.save_serving(session, user.id, body.amount_ml)
+        return {'serving_ml': body.amount_ml}
+
+    @app.post('/water/drinks', status_code=201)
+    def record_drink(body: WaterDrinkInput, user: User = Depends(identity), session: Session = Depends(db)):
+        if body.day > trends.today_local():
+            raise HTTPException(422, '请选择今天或历史日期')
+        return water.record(session, user.id, body)
 
     @app.get('/analyses/{analysis_id}/image')
     def image(analysis_id: str, user: User = Depends(identity), session: Session = Depends(db)):
@@ -208,6 +229,17 @@ def create_app(data_dir: Optional[str] = None):
         if day:
             query = query.where(Meal.day == day)
         return [meal_json(x, session) for x in session.exec(query.order_by(Meal.day.desc(), Meal.id.desc()).offset(offset).limit(limit)).all()]
+
+    @app.get('/meals/recorded-days', response_model=list[date])
+    def recorded_meal_days(month: date, user: User = Depends(identity), session: Session = Depends(db)):
+        first, last = trends.bounds('month', month)
+        statement = (
+            select(Meal.day)
+            .where(Meal.user_id == user.id, Meal.day >= first, Meal.day <= last)
+            .distinct()
+            .order_by(Meal.day)
+        )
+        return session.exec(statement).all()
 
     @app.get('/meals/{meal_id}')
     def detail(meal_id: int, user: User = Depends(identity), session: Session = Depends(db)):
@@ -243,7 +275,8 @@ def create_app(data_dir: Optional[str] = None):
         items = [item for record in records for item in record['items']]
         goal = goals.effective_goal(session, user.id, day) if day <= today else None
         return {'day': day, 'meal_count': len(records), 'total_calories': calorie_total(items),
-                **nutrition_totals(items), 'targets': goals.targets(goal), 'is_future': day > today}
+                **nutrition_totals(items), 'targets': goals.targets(goal),
+                'water': water.status(session, user.id, day), 'is_future': day > today}
 
     return app
 
