@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'api.dart';
 import 'nutrition_ui.dart';
+import 'water_tracking.dart';
 
 const nutritionMetrics = {
   'calories': '热量',
@@ -15,69 +16,6 @@ String nutritionAmount(num value) {
   if (value == value.roundToDouble()) return value.toStringAsFixed(0);
   if (value > 0 && value < .01) return value.toStringAsPrecision(2);
   return value.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '');
-}
-
-class GoalProgressLine extends StatelessWidget {
-  final String label, unit, missing;
-  final num? actual;
-  final num target;
-
-  const GoalProgressLine({
-    super.key,
-    required this.label,
-    required this.unit,
-    required this.actual,
-    required this.target,
-    required this.missing,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ratio = actual == null ? null : actual! / target;
-    final amount = actual == null ? missing : nutritionAmount(actual!);
-    final percent = ratio == null
-        ? ''
-        : ratio >= 1000
-        ? ' · ≥100000%'
-        : ' · ${(ratio * 100).toStringAsFixed(0)}%';
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 2,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                '$amount / ${nutritionAmount(target)} $unit$percent',
-                style: const TextStyle(fontSize: 12),
-              ),
-            ],
-          ),
-          if (ratio != null) ...[
-            const SizedBox(height: 4),
-            ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: ratio.clamp(0.0, 1.0),
-                minHeight: 5,
-                borderRadius: BorderRadius.circular(4),
-                color: accent,
-                backgroundColor: const Color(0xffe8ede8),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }
 
 class NutritionGoalSettings extends StatefulWidget {
@@ -97,7 +35,9 @@ class _NutritionGoalSettingsState extends State<NutritionGoalSettings> {
     for (final metric in nutritionMetrics.keys) metric: TextEditingController()
   };
   String? today, effectiveDay, error;
-  bool loading = true, saving = false;
+  bool loading = true, saving = false, savingWater = false;
+  bool waterSupported = false;
+  int? waterGoal;
 
   @override
   void initState() {
@@ -115,6 +55,10 @@ class _NutritionGoalSettingsState extends State<NutritionGoalSettings> {
 
   void readGoal(Map response, {required bool fillFields}) {
     today = response['today'] as String;
+    if (response.containsKey('water_goal_ml')) {
+      waterSupported = true;
+      waterGoal = (response['water_goal_ml'] as num?)?.toInt();
+    }
     final goal = response['goal'] as Map?;
     effectiveDay = goal?['effective_day'] as String?;
     if (fillFields) {
@@ -181,6 +125,48 @@ class _NutritionGoalSettingsState extends State<NutritionGoalSettings> {
       if (mounted) setState(() => error = e.message);
     } finally {
       if (mounted) setState(() => saving = false);
+    }
+  }
+
+  Future<void> editWaterGoal() async {
+    final date = today;
+    if (date == null || savingWater || saving) return;
+    final target = await pickWaterVolume(
+      context,
+      title: '每日饮水目标',
+      current: waterGoal,
+      limit: 50000,
+    );
+    if (target == null || !mounted) return;
+    setState(() => savingWater = true);
+    try {
+      await widget.api.request('PUT', '/water/goal', {
+        'effective_day': date,
+        'target_ml': target,
+      });
+      if (!mounted) return;
+      setState(() => waterGoal = target);
+      widget.onSaved();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('已保存饮水目标')),
+      );
+    } on ApiError catch (error) {
+      if (!mounted) return;
+      if (error.status == 409) {
+        try {
+          final response = await widget.api.request('GET', '/goals') as Map;
+          if (mounted) setState(() => readGoal(response, fillFields: false));
+        } on ApiError {
+          // Preserve the nutrition form if the refresh also fails.
+        }
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => savingWater = false);
     }
   }
 
@@ -335,6 +321,38 @@ class _NutritionGoalSettingsState extends State<NutritionGoalSettings> {
                             ),
                           ],
                         ),
+                        if (waterSupported) ...[
+                          SizedBox(height: fieldGap),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: const Color(0xffedf4f4),
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 10, right: 4),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      waterGoal == null
+                                          ? '每日饮水目标 · 未设置'
+                                          : '每日饮水目标 · $waterGoal mL',
+                                      style: const TextStyle(fontSize: 13, color: waterAccent),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: saving || savingWater ? null : editWaterGoal,
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: waterAccent,
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    child: const Text('设置饮水目标'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                         if (!compact) ...[
                           const SizedBox(height: 10),
                           Text(
